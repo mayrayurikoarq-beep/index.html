@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Amigos de la Granja - Proyecto Educativo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #FFB6C1 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 10s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* TÍTULO PRINCIPAL */
+        .title-section {
+            text-align: center;
+            background: linear-gradient(135deg, #FFE4B5, #F0E68C);
+            padding: 40px 30px;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border: 5px solid #FF69B4;
+        }
+
+        .title-section h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5em;
+            color: #228B22;
+            text-shadow: 3px 3px 6px rgba(255,105,180,0.3);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.4em;
+            color: #4169E1;
+            font-weight: 700;
+            background: rgba(255,255,255,0.9);
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: inline-block;
+            border: 3px solid #32CD32;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* GRID DE ANIMALES */
+        .animals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto 50px auto;
+        }
+
+        .animal-card {
+            background: linear-gradient(135deg, #FFFACD, #F0F8FF);
+            border: 5px solid #FF69B4;
+            border-radius: 25px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animal-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            border-color: #32CD32;
+            background: linear-gradient(135deg, #F0F8FF, #FFFACD);
+        }
+
+        .animal-card.playing {
+            background: linear-gradient(135deg, #98FB98, #87CEEB);
+            border-color: #FF6347;
+            transform: scale(1.08);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1.08); }
+            50% { transform: scale(1.12); }
+        }
+
+        .animal-emoji {
+            font-size: 5.5em;
+            margin-bottom: 20px;
+            display: block;
+            filter: drop-shadow(4px 4px 8px rgba(0,0,0,0.2));
+            animation: floatBounce 4s ease-in-out infinite;
+        }
+
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-12px) rotate(1deg); }
+            50% { transform: translateY(-8px) rotate(0deg); }
+            75% { transform: translateY(-15px) rotate(-1deg); }
+        }
+
+        .animal-name {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.2em;
+            color: #FF6347;
+            margin-bottom: 12px;
+            text-shadow: 2px 2px 4px rgba(255,105,180,0.3);
+            letter-spacing: 1px;
+        }
+
+        .animal-sound {
+            font-size: 1.7em;
+            color: #4169E1;
+            margin-bottom: 18px;
+            font-weight: 800;
+            font-style: italic;
+            background: linear-gradient(45deg, #FFE4B5, #F0E68C);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 3px solid #FF69B4;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .animal-info {
+            font-size: 1.3em;
+            color: #228B22;
+            line-height: 1.6;
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 20px;
+            border: 3px solid #87CEEB;
+            display: none;
+            margin-top: 15px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .animal-info.show {
+            display: block;
+            animation: slideInBounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes slideInBounce {
+            0% { opacity: 0; transform: translateY(-30px) scale(0.7); }
+            60% { opacity: 1; transform: translateY(8px) scale(1.05); }
+            100% { opacity: 1; transform: translateY(0px) scale(1); }
+        }
+
+        .speak-btn {
+            background: linear-gradient(45deg, #32CD32, #228B22);
+            color: white;
+            border: 4px solid #98FB98;
+            padding: 18px 35px;
+            border-radius: 35px;
+            font-size: 1.4em;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Fredoka One', cursive;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .speak-btn:hover {
+            transform: scale(1.1) rotate(1deg);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #228B22, #32CD32);
+        }
+
+        .speak-btn:active {
+            transform: scale(0.95);
+        }
+
+        .highlight {
+            background: linear-gradient(45deg, #FFE4B5, #F0E68C);
+            padding: 8px 15px;
+            border-radius: 15px;
+            border: 2px solid #FF69B4;
+            margin: 5px 0;
+            display: inline-block;
+        }
+
+        /* DESPEDIDA */
+        .farewell-section {
+            text-align: center;
+            background: linear-gradient(135deg, #FFE4B5, #F0F8FF);
+            border: 5px solid #FF69B4;
+            padding: 40px 30px;
+            border-radius: 25px;
+            margin-top: 60px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .farewell-section h3 {
+            font-family: 'Fredoka One', cursive;
+            color: #FF6347;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(255,105,180,0.3);
+        }
+
+        .farewell-section p {
+            color: #228B22;
+            font-weight: 600;
+            font-size: 1.4em;
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+
+        .farewell-section .final-message {
+            color: #4169E1;
+            font-weight: 800;
+            font-size: 1.3em;
+            margin-top: 25px;
+            background: rgba(255,255,255,0.8);
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid #32CD32;
+        }
+
+        /* AUDIO STATUS */
+        .audio-status {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background: linear-gradient(45deg, #FF6347, #FF69B4);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border: 3px solid white;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .title-section h1 {
+                font-size: 2.8em;
+            }
+            .subtitle {
+                font-size: 1.2em;
+                padding: 12px 20px;
+            }
+            .animals-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .animal-card {
+                padding: 20px;
+            }
+            .animal-emoji {
+                font-size: 4.5em;
+            }
+            .farewell-section {
+                padding: 30px 20px;
+                margin-top: 40px;
+            }
+            .farewell-section h3 {
+                font-size: 1.8em;
+            }
+            .farewell-section p {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="audio-status" id="audioStatus">🔊 Reproduciendo...</div>
+    
+    <!-- SECCIÓN 1: TÍTULO PRINCIPAL -->
+    <section class="title-section">
+        <h1>LOS AMIGOS DE LA GRANJA</h1>
+        <div class="subtitle">Toca cada animalito para escuchar toda su información educativa</div>
+    </section>
+
+    <!-- SECCIÓN 2: ANIMALES INTERACTIVOS -->
+    <div class="animals-grid">
+        <!-- VACA -->
+        <div class="animal-card" onclick="speakAnimal('vaca')" data-animal="vaca">
+            <span class="animal-emoji">🐄</span>
+            <div class="animal-name">Vaquita Moli</div>
+            <div class="animal-sound">¡MUUUUU! ¡MUUUUU!</div>
+            <div class="animal-info" id="vaca-info">
+                <div class="highlight">🥛 <strong>¿Sabías que...?</strong></div>
+                Soy Moli la vaquita y vivo en las granjas del Perú. Doy leche fresca todos los días para que los niños crezcan fuertes y sanos. 
+                Puedo producir hasta 25 litros de leche diarios. Con mi leche se hace queso, mantequilla, yogur y la deliciosa leche Gloria que toman en el Perú. 
+                Tengo cuatro estómagos especiales para digerir bien la hierba. Como hasta 40 kilos de pasto al día y bebo 100 litros de agua. 
+                ¡Soy muy importante para la alimentación de las familias peruanas!
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('vaca')">¡ESCÚCHAME!</button>
+        </div>
+
+        <!-- GALLINA -->
+        <div class="animal-card" onclick="speakAnimal('gallina')" data-animal="gallina">
+            <span class="animal-emoji">🐔</span>
+            <div class="animal-name">Gallina Coqueta</div>
+            <div class="animal-sound">¡CO-CO-CO! ¡CLO-CLO!</div>
+            <div class="animal-info" id="gallina-info">
+                <div class="highlight">🥚 <strong>¿Sabías que...?</strong></div>
+                Soy Coqueta la gallinita y pongo huevitos frescos todas las mañanas tempranito. 
+                Mis huevos tienen muchas proteínas, vitaminas A, D, E y hierro para que los niños peruanos crezcan sanos y fuertes. 
+                Puedo poner hasta 300 huevos al año, ¡casi uno cada día! Cuido a mis pollitos bebés durante 21 días hasta que nacen. 
+                Tengo muy buena memoria y puedo reconocer hasta 100 caras diferentes. ¡Los huevos peruanos son los más nutritivos!
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('gallina')">¡ESCÚCHAME!</button>
+        </div>
+
+        <!-- CERDO -->
+        <div class="animal-card" onclick="speakAnimal('cerdo')" data-animal="cerdo">
+            <span class="animal-emoji">🐷</span>
+            <div class="animal-name">Chancho Rosita</div>
+            <div class="animal-sound">¡OINK! ¡OINK!</div>
+            <div class="animal-info" id="cerdo-info">
+                <div class="highlight">🧠 <strong>¿Sabías que...?</strong></div>
+                Soy Rosita la chanchita y soy muy limpia, contrario a lo que muchos piensan. Me baño en lodo para proteger mi piel del sol, 
+                como si fuera bloqueador solar natural. Soy súper inteligente, más que los perros, y puedo aprender muchos trucos. 
+                En el Perú me llaman "chancho", "cochino" o "cerdo". Tengo un olfato increíble, 2000 veces mejor que el de los humanos. 
+                ¡Puedo encontrar trufas enterradas bajo la tierra! Mi carne es nutritiva y rica en proteínas para las familias.
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('cerdo')">¡ESCÚCHAME!</button>
+        </div>
+
+        <!-- OVEJA -->
+        <div class="animal-card" onclick="speakAnimal('oveja')" data-animal="oveja">
+            <span class="animal-emoji">🐑</span>
+            <div class="animal-name">Ovejita Lanita</div>
+            <div class="animal-sound">¡BEEE! ¡BEEE!</div>
+            <div class="animal-info" id="oveja-info">
+                <div class="highlight">🧶 <strong>¿Sabías que...?</strong></div>
+                Soy Lanita la ovejita y mi lana calientita sirve para hacer chompas, bufandas, medias y frazadas. 
+                En la sierra peruana hay muchas ovejitas como yo que vivimos en las montañas andinas. Mi lana crece todo el año y es cortada sin lastimarme. 
+                Una oveja puede producir hasta 5 kilos de lana al año. También doy leche nutritiva para hacer queso de oveja. 
+                Tengo excelente memoria y puedo recordar caras hasta por 2 años. ¡Vivo en rebaños porque me gusta la compañía!
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('oveja')">¡ESCÚCHAME!</button>
+        </div>
+
+        <!-- CABALLO -->
+        <div class="animal-card" onclick="speakAnimal('caballo')" data-animal="caballo">
+            <span class="animal-emoji">🐴</span>
+            <div class="animal-name">Caballo Rayo</div>
+            <div class="animal-sound">¡JIII-JIII! ¡RELINCHO!</div>
+            <div class="animal-info" id="caballo-info">
+                <div class="highlight">🏃‍♂️ <strong>¿Sabías que...?</strong></div>
+                Soy Rayo el caballito, fuerte y veloz como el viento. Ayudo a las familias peruanas en el campo cargando cosas pesadas 
+                y transportando personas por las montañas. Puedo correr hasta 70 kilómetros por hora y saltar obstáculos de 2 metros de alto. 
+                Mis cascos son súper fuertes para caminar en terrenos difíciles de los Andes. Duermo solo 3 horas al día y puedo dormir parado. 
+                ¡Tengo muy buena memoria y puedo recordar lugares por muchos años!
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('caballo')">¡ESCÚCHAME!</button>
+        </div>
+
+        <!-- PATO -->
+        <div class="animal-card" onclick="speakAnimal('pato')" data-animal="pato">
+            <span class="animal-emoji">🦆</span>
+            <div class="animal-name">Patito Chapotín</div>
+            <div class="animal-sound">¡CUAC! ¡CUAC!</div>
+            <div class="animal-info" id="pato-info">
+                <div class="highlight">🏊‍♀️ <strong>¿Sabías que...?</strong></div>
+                Soy Chapotín el patito y me encanta nadar en las lagunas de la sierra peruana. Mis plumas son impermeables 
+                gracias a un aceite especial, por eso nunca me mojo. También vuelo muy alto por el cielo azul, hasta 8000 metros de altura. 
+                Puedo volar a 100 kilómetros por hora y migrar miles de kilómetros. Mis patas son como aletas para nadar mejor. 
+                ¡Pongo huevos más grandes que los de gallina y son muy nutritivos!
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('pato')">¡ESCÚCHAME!</button>
+        </div>
+
+        <!-- GATO -->
+        <div class="animal-card" onclick="speakAnimal('gato')" data-animal="gato">
+            <span class="animal-emoji">🐱</span>
+            <div class="animal-name">Michito Pelusa</div>
+            <div class="animal-sound">¡MIAU! ¡MIAU!</div>
+            <div class="animal-info" id="gato-info">
+                <div class="highlight">🌙 <strong>¿Sabías que...?</strong></div>
+                Soy Pelusa el michito y cuido las casas peruanas de ratones y ratas traviesas. Puedo ver perfectamente en la oscuridad 
+                con mis ojitos brillantes que reflejan la luz. Tengo súper oído y puedo escuchar sonidos que los humanos no perciben. 
+                Mis bigotes me ayudan a medir espacios y saber si puedo pasar. Duermo 16 horas al día para tener energía. 
+                ¡Ronroneo cuando estoy feliz y es un sonido que tranquiliza a los niños!
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('gato')">¡ESCÚCHAME!</button>
+        </div>
+
+        <!-- PERRO -->
+        <div class="animal-card" onclick="speakAnimal('perro')" data-animal="perro">
+            <span class="animal-emoji">🐕</span>
+            <div class="animal-name">Perrito Amigo</div>
+            <div class="animal-sound">¡GUAU! ¡GUAU!</div>
+            <div class="animal-info" id="perro-info">
+                <div class="highlight">❤️ <strong>¿Sabías que...?</strong></div>
+                Soy Amigo el perrito y soy el mejor compañero de los niños peruanos. Cuido las casas y protejo a las familias con mucho amor. 
+                Tengo un olfato increíble, 10,000 veces mejor que el de los humanos. Puedo detectar emociones por el olor. 
+                Muevo mi colita cuando estoy feliz y es mi forma de sonreír. Puedo aprender hasta 200 comandos diferentes. 
+                ¡Soy leal, cariñoso y siempre estaré al lado de mi familia humana!
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('perro')">¡ESCÚCHAME!</button>
+        </div>
+
+        <!-- LLAMA -->
+        <div class="animal-card" onclick="speakAnimal('llama')" data-animal="llama">
+            <span class="animal-emoji">🦙</span>
+            <div class="animal-name">Llamita Andina</div>
+            <div class="animal-sound">¡MMMMH! ¡HMMM!</div>
+            <div class="animal-info" id="llama-info">
+                <div class="highlight">🏔️ <strong>¿Sabías que...?</strong></div>
+                Soy Andina la llamita, el animal más representativo del Perú. Vivo en las montañas de los Andes hasta 4000 metros de altura. 
+                Mi lana calientita sirve para hacer ropa típica peruana como chompas, chullos y mantas. Puedo cargar hasta 30 kilos en las montañas 
+                sin cansarme. No necesito mucha agua porque estoy adaptada al clima seco de los Andes. 
+                ¡Soy símbolo nacional del Perú y aparezco en el escudo del país!
+            </div>
+            <button class="speak-btn" onclick="event.stopPropagation(); speakAnimal('llama')">¡ESCÚCHAME!</button>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 3: DESPEDIDA -->
+    <section class="farewell-section">
+        <h3>¡Gracias por Visitar Nuestra Granja! 🐄🐔🐷</h3>
+        <p>Una experiencia educativa diseñada con amor para los más pequeños</p>
+        <div class="final-message">🌟 ¡Que sigan aprendiendo y divirtiéndose! 🌟</div>
+    </section>
+
+    <script>
+        // Datos educativos completos de cada animal
+        const animalEducativeData = {
+            vaca: {
+                text: "Muuuuu muuuuu. Hola pequeñito, soy Moli la vaquita. Vivo en las granjas del Perú y doy leche fresca todos los días para que los niños crezcan fuertes y sanos. Puedo producir hasta 25 litros de leche diarios. Con mi leche se hace queso, mantequilla, yogur y la deliciosa leche Gloria que toman en el Perú. Tengo cuatro estómagos especiales para digerir bien la hierba. Como hasta 40 kilos de pasto al día y bebo 100 litros de agua. Soy muy importante para la alimentación de las familias peruanas. Muuuuu muuuuu.",
+                pitch: 0.4,
+                rate: 0.6
+            },
+            gallina: {
+                text: "Co co co co. Clo clo clo. Hola niñito lindo, soy Coqueta la gallinita. Pongo huevitos frescos todas las mañanas tempranito. Mis huevos tienen muchas proteínas, vitaminas A, D, E y hierro para que los niños peruanos crezcan sanos y fuertes. Puedo poner hasta 300 huevos al año, casi uno cada día. Cuido a mis pollitos bebés durante 21 días hasta que nacen. Tengo muy buena memoria y puedo reconocer hasta 100 caras diferentes. Los huevos peruanos son los más nutritivos. Co co co clo clo.",
+                pitch: 1.8,
+                rate: 0.7
+            },
+            cerdo: {
+                text: "Oink oink oink. Hola pequeño amiguito, soy Rosita la chanchita. Soy muy limpia, contrario a lo que muchos piensan. Me baño en lodo para proteger mi piel del sol, como si fuera bloqueador solar natural. Soy súper inteligente, más que los perros, y puedo aprender muchos trucos. En el Perú me llaman chancho, cochino o cerdo. Tengo un olfato increíble, 2000 veces mejor que el de los humanos. Puedo encontrar trufas enterradas bajo la tierra. Mi carne es nutritiva y rica en proteínas para las familias. Oink oink oink.",
+                pitch: 1.1,
+                rate: 0.7
+            },
+            oveja: {
+                text: "Beeeee beeeee. Hola pequeñín, soy Lanita la ovejita. Mi lana calientita sirve para hacer chompas, bufandas, medias y frazadas. En la sierra peruana hay muchas ovejitas como yo que vivimos en las montañas andinas. Mi lana crece todo el año y es cortada sin lastimarme. Una oveja puede producir hasta 5 kilos de lana al año. También doy leche nutritiva para hacer queso de oveja. Tengo excelente memoria y puedo recordar caras hasta por 2 años. Vivo en rebaños porque me gusta la compañía. Beeeee beeeee.",
+                pitch: 1.4,
+                rate: 0.6
+            },
+            caballo: {
+                text: "Jiii jiii relincho. Hola campeoncito, soy Rayo el caballito, fuerte y veloz como el viento. Ayudo a las familias peruanas en el campo cargando cosas pesadas y transportando personas por las montañas. Puedo correr hasta 70 kilómetros por hora y saltar obstáculos de 2 metros de alto. Mis cascos son súper fuertes para caminar en terrenos difíciles de los Andes. Duermo solo 3 horas al día y puedo dormir parado. Tengo muy buena memoria y puedo recordar lugares por muchos años. Jiii jiii relincho.",
+                pitch: 0.7,
+                rate: 0.7
+            },
+            pato: {
+                text: "Cuac cuac cuac. Hola pequeño explorador, soy Chapotín el patito. Me encanta nadar en las lagunas de la sierra peruana. Mis plumas son impermeables gracias a un aceite especial, por eso nunca me mojo. También vuelo muy alto por el cielo azul, hasta 8000 metros de altura. Puedo volar a 100 kilómetros por hora y migrar miles de kilómetros. Mis patas son como aletas para nadar mejor. Pongo huevos más grandes que los de gallina y son muy nutritivos. Cuac cuac cuac.",
+                pitch: 1.6,
+                rate: 0.8
+            },
+            gato: {
+                text: "Miau miau miau. Purr purr purr. Hola pequeñito, soy Pelusa el michito. Cuido las casas peruanas de ratones y ratas traviesas. Puedo ver perfectamente en la oscuridad con mis ojitos brillantes que reflejan la luz. Tengo súper oído y puedo escuchar sonidos que los humanos no perciben. Mis bigotes me ayudan a medir espacios y saber si puedo pasar. Duermo 16 horas al día para tener energía. Ronroneo cuando estoy feliz y es un sonido que tranquiliza a los niños. Miau miau purr purr.",
+                pitch: 1.5,
+                rate: 0.6
+            },
+            perro: {
+                text: "Guau guau guau. Hola amiguito del alma, soy Amigo el perrito. Soy el mejor compañero de los niños peruanos. Cuido las casas y protejo a las familias con mucho amor. Tengo un olfato increíble, 10,000 veces mejor que el de los humanos. Puedo detectar emociones por el olor. Muevo mi colita cuando estoy feliz y es mi forma de sonreír. Puedo aprender hasta 200 comandos diferentes. Soy leal, cariñoso y siempre estaré al lado de mi familia humana. Guau guau guau.",
+                pitch: 1.0,
+                rate: 0.8
+            },
+            llama: {
+                text: "Hmmm hmmm hmmm. Hola pequeño peruanito, soy Andina la llamita, el animal más representativo del Perú. Vivo en las montañas de los Andes hasta 4000 metros de altura. Mi lana calientita sirve para hacer ropa típica peruana como chompas, chullos y mantas. Puedo cargar hasta 30 kilos en las montañas sin cansarme. No necesito mucha agua porque estoy adaptada al clima seco de los Andes. Soy símbolo nacional del Perú y aparezco en el escudo del país. Hmmm hmmm hmmm.",
+                pitch: 0.8,
+                rate: 0.6
+            }
+        };
+
+        let currentUtterance = null;
+        let isPlaying = false;
+
+        function speakAnimal(animal) {
+            // Detener cualquier reproducción anterior
+            if (currentUtterance) {
+                speechSynthesis.cancel();
+                resetUI();
+            }
+
+            const card = document.querySelector(`[data-animal="${animal}"]`);
+            const infoElement = document.getElementById(animal + '-info');
+            const audioStatus = document.getElementById('audioStatus');
+            
+            // Mostrar información del animal
+            infoElement.classList.toggle('show');
+            
+            // Efectos visuales
+            card.classList.add('playing');
+            audioStatus.style.display = 'block';
+            audioStatus.innerHTML = `🔊 ${animal.charAt(0).toUpperCase() + animal.slice(1)} te está contando todo...`;
+
+            // Reproducir toda la información educativa
+            if ('speechSynthesis' in window) {
+                const animalData = animalEducativeData[animal];
+                currentUtterance = new SpeechSynthesisUtterance(animalData.text);
+                
+                // Configuración óptima de voz
+                currentUtterance.lang = 'es-ES';
+                currentUtterance.pitch = animalData.pitch;
+                currentUtterance.rate = animalData.rate;
+                currentUtterance.volume = 1.0;
+
+                // Seleccionar la mejor voz española disponible
+                const voices = speechSynthesis.getVoices();
+                const bestSpanishVoice = voices.find(voice => 
+                    voice.lang.includes('es') && 
+                    (voice.name.includes('Google') || voice.name.includes('Microsoft') || voice.name.includes('Mónica') || voice.name.includes('Diego'))
+                ) || voices.find(voice => 
+                    voice.lang.startsWith('es') && !voice.name.includes('eSpeak')
+                ) || voices.find(voice => voice.lang.startsWith('es'));
+                
+                if (bestSpanishVoice) {
+                    currentUtterance.voice = bestSpanishVoice;
+                }
+
+                // Eventos de control
+                currentUtterance.onstart = () => {
+                    isPlaying = true;
+                    console.log(`Iniciando narración de ${animal}`);
+                };
+
+                currentUtterance.onend = () => {
+                    console.log(`Terminó narración de ${animal}`);
+                    setTimeout(resetUI, 500);
+                };
+
+                currentUtterance.onerror = (event) => {
+                    console.error('Error en síntesis de voz:', event.error);
+                    audioStatus.innerHTML = '🔇 Error de audio - Intenta de nuevo';
+                    setTimeout(resetUI, 3000);
+                };
+
+                // Iniciar reproducción
+                speechSynthesis.speak(currentUtterance);
+                
+            } else {
+                // Fallback para navegadores sin soporte de síntesis de voz
+                audioStatus.innerHTML = '🔇 Tu navegador no soporta audio';
+                setTimeout(resetUI, 3000);
+            }
+        }
+
+        function resetUI() {
+            isPlaying = false;
+            currentUtterance = null;
+            
+            // Quitar efectos visuales de todas las cartas
+            document.querySelectorAll('.animal-card').forEach(card => {
+                card.classList.remove('playing');
+            });
+            
+            // Ocultar indicador de audio
+            const audioStatus = document.getElementById('audioStatus');
+            audioStatus.style.display = 'none';
+        }
+
+        // Inicialización cuando se cargan las voces
+        if ('speechSynthesis' in window) {
+            speechSynthesis.onvoiceschanged = function() {
+                console.log('Voces cargadas:', speechSynthesis.getVoices().length);
+            };
+            
+            // Forzar carga inicial de voces
+            if (speechSynthesis.getVoices().length === 0) {
+                speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+            }
+        }
+
+        // Mensaje de bienvenida al cargar la página
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if ('speechSynthesis' in window && !isPlaying) {
+                    const welcomeMessage = new SpeechSynthesisUtterance(
+                        "¡Hola pequeñito! Bienvenido a Los Amigos de la Granja. Toca cada animalito para escuchar toda su información educativa. ¡Vamos a aprender juntos!"
+                    );
+                    welcomeMessage.lang = 'es-ES';
+                    welcomeMessage.pitch = 1.3;
+                    welcomeMessage.rate = 0.8;
+                    welcomeMessage.volume = 1.0;
+                    
+                    const voices = speechSynthesis.getVoices();
+                    const welcomeVoice = voices.find(voice => 
+                        voice.lang.includes('es') && 
+                        (voice.name.includes('Google') || voice.name.includes('Microsoft'))
+                    ) || voices.find(voice => voice.lang.startsWith('es'));
+                    
+                    if (welcomeVoice) {
+                        welcomeMessage.voice = welcomeVoice;
+                    }
+                    
+                    welcomeMessage.onstart = () => {
+                        const audioStatus = document.getElementById('audioStatus');
+                        audioStatus.style.display = 'block';
+                        audioStatus.innerHTML = '🌟 ¡Bienvenido a la granja!';
+                    };
+                    
+                    welcomeMessage.onend = () => {
+                        setTimeout(() => {
+                            document.getElementById('audioStatus').style.display = 'none';
+                        }, 1000);
+                    };
+                    
+                    speechSynthesis.speak(welcomeMessage);
+                }
+            }, 2500);
+        });
+
+        // Prevenir múltiples clicks mientras se reproduce
+        document.addEventListener('click', (e) => {
+            if (isPlaying && (e.target.classList.contains('speak-btn') || e.target.classList.contains('animal-card'))) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+        });
+
+        // Limpiar al abandonar la página
+        window.addEventListener('beforeunload', () => {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+        });
+
+        // Pausar/reanudar con tecla espacio
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && isPlaying) {
+                e.preventDefault();
+                if (speechSynthesis.paused) {
+                    speechSynthesis.resume();
+                    document.getElementById('audioStatus').innerHTML = '🔊 Continuando...';
+                } else {
+                    speechSynthesis.pause();
+                    document.getElementById('audioStatus').innerHTML = '⏸️ Pausado - Presiona ESPACIO para continuar';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
